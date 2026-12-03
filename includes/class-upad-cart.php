@@ -498,8 +498,7 @@ class UPAD_Cart {
         }
 
         // Verify our addon nonce to ensure data came from a legitimate form.
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce value is verified, not used as data.
-        $nonce = isset( $_POST['upad_addon_nonce'] ) ? wp_unslash( $_POST['upad_addon_nonce'] ) : '';
+        $nonce = isset( $_POST['upad_addon_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['upad_addon_nonce'] ) ) : '';
         if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'upad_add_to_cart_' . $product_id ) ) {
             // No valid addon nonce found - skip addon processing.
             // This can happen on AJAX requests or when no addons were interacted with.

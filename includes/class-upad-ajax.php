@@ -303,30 +303,40 @@ class UPAD_Ajax {
             }
             $position = ( $max_position !== null ) ? absint( $max_position ) + 1 : 0;
 
+            // Build insert data - only include group_id or product_id if set
+            $insert_data = array(
+                'addon_type'   => $data['addon_type'],
+                'title'        => $data['title'],
+                'title_format' => $data['title_format'],
+                'description'  => $data['description'],
+                'required'     => $data['required'],
+                'position'     => $position,
+                'settings'     => maybe_serialize( $settings ),
+                'enabled'      => $data['enabled'],
+            );
+            $insert_format = array( '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%d' );
+
+            // Add group_id or product_id if present
+            if ( $group_id ) {
+                $insert_data['group_id'] = $group_id;
+                $insert_format[] = '%d';
+            }
+            if ( $product_id ) {
+                $insert_data['product_id'] = $product_id;
+                $insert_format[] = '%d';
+            }
+
             // Insert new addon
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom table requires direct query.
-            $wpdb->insert(
-                $table_name,
-                array(
-                    'group_id'     => $group_id ? $group_id : null,
-                    'product_id'   => $product_id ? $product_id : null,
-                    'addon_type'   => $data['addon_type'],
-                    'title'        => $data['title'],
-                    'title_format' => $data['title_format'],
-                    'description'  => $data['description'],
-                    'required'     => $data['required'],
-                    'position'     => $position,
-                    'settings'     => maybe_serialize( $settings ),
-                    'enabled'      => $data['enabled'],
-                ),
-                array( '%d', '%d', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%d' )
-            );
+            $result = $wpdb->insert( $table_name, $insert_data, $insert_format );
 
             $addon_id = $wpdb->insert_id;
 
-            if ( ! $addon_id ) {
-                wp_send_json_error( array( 
-                    'message' => esc_html__( 'Failed to create add-on. Please try again.', 'unstoppable-product-addons' ) 
+            if ( ! $addon_id || false === $result ) {
+                $db_error = $wpdb->last_error;
+                wp_send_json_error( array(
+                    // translators: %s is the database error message.
+                    'message' => $db_error ? sprintf( esc_html__( 'Database error: %s', 'unstoppable-product-addons' ), esc_html( $db_error ) ) : esc_html__( 'Failed to create add-on. Please try again.', 'unstoppable-product-addons' ),
                 ) );
                 return;
             }

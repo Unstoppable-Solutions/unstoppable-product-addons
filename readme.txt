@@ -3,7 +3,7 @@ Contributors: paramedic192
 Tags: woocommerce, product options, custom fields, addons, product addons
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 1.0.13
+Stable tag: 2.0.9
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -82,6 +82,35 @@ The plugin uses semantic HTML and minimal styling, so it works with most themes.
 5. Date picker on product page
 
 == Changelog ==
+
+= 2.0.9 =
+* Added product status check to AJAX endpoint - only published products accessible to non-editors
+* Added password protection check to AJAX endpoint matching REST API security
+
+= 2.0.8 =
+* Added sanitize_text_field() to nonce verification for pluggable wp_verify_nonce() compliance
+
+= 2.0.7 =
+* Auto-create database tables if missing (fixes manual upgrade issues)
+
+= 2.0.6 =
+* Improved error messages to show actual database errors when saving fails
+
+= 2.0.5 =
+* Modal no longer closes when clicking outside - must use Cancel, Save, or X button
+
+= 2.0.4 =
+* Fixed database insert failing when group_id or product_id is null
+
+= 2.0.3 =
+* Fixed AJAX action name mismatch preventing add-ons from saving
+* Fixed JavaScript to use correct upad_ prefix for all AJAX calls
+
+= 2.0.2 =
+* Fixed Add-ons tab not appearing in WooCommerce Product Data panel
+* Fixed addon type pre-selection when clicking Add button in modal
+* Added conditional logic UI to addon edit modals
+* Improved styling for conditional logic dropdowns
 
 = 1.0.13 =
 * Removed external update check service - plugin updates are now handled entirely through WordPress.org

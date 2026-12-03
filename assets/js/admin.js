@@ -29,14 +29,14 @@
 
             // Delete group
             $(document).on('click', '.upad-delete-group', function() {
-                if (!confirm(wcos_admin.i18n.confirm_delete_group)) return;
+                if (!confirm(upad_admin.i18n.confirm_delete_group)) return;
                 
                 var card = $(this).closest('.upad-group-card');
                 var groupId = card.data('group-id');
 
-                $.post(wcos_admin.ajax_url, {
-                    action: 'wcos_delete_group',
-                    nonce: wcos_admin.nonce,
+                $.post(upad_admin.ajax_url, {
+                    action: 'upad_delete_group',
+                    nonce: upad_admin.nonce,
                     group_id: groupId
                 }, function() {
                     card.fadeOut(function() { $(this).remove(); });
@@ -63,14 +63,14 @@
             // Delete addon
             $(document).on('click', '.upad-delete-addon', function(e) {
                 e.preventDefault();
-                if (!confirm(wcos_admin.i18n.confirm_delete)) return;
+                if (!confirm(upad_admin.i18n.confirm_delete)) return;
                 
                 var row = $(this).closest('tr, .upad-addon-item');
                 var addonId = row.data('addon-id');
 
-                $.post(wcos_admin.ajax_url, {
-                    action: 'wcos_delete_addon',
-                    nonce: wcos_admin.nonce,
+                $.post(upad_admin.ajax_url, {
+                    action: 'upad_delete_addon',
+                    nonce: upad_admin.nonce,
                     addon_id: addonId
                 }, function() {
                     row.fadeOut(function() { $(this).remove(); });
@@ -86,11 +86,11 @@
                 var $btn = $(this);
                 var originalText = $btn.text();
                 
-                $btn.text(wcos_admin.i18n.saving || 'Duplicating...');
+                $btn.text(upad_admin.i18n.saving || 'Duplicating...');
 
-                $.post(wcos_admin.ajax_url, {
-                    action: 'wcos_duplicate_addon',
-                    nonce: wcos_admin.nonce,
+                $.post(upad_admin.ajax_url, {
+                    action: 'upad_duplicate_addon',
+                    nonce: upad_admin.nonce,
                     addon_id: addonId
                 }, function(response) {
                     if (response.success && response.data.addon) {
@@ -111,11 +111,11 @@
                         
                         $btn.text(originalText);
                     } else {
-                        alert(response.data.message || wcos_admin.i18n.error);
+                        alert(response.data.message || upad_admin.i18n.error);
                         $btn.text(originalText);
                     }
                 }).fail(function() {
-                    alert(wcos_admin.i18n.error || 'Error occurred.');
+                    alert(upad_admin.i18n.error || 'Error occurred.');
                     $btn.text(originalText);
                 });
             });
@@ -143,12 +143,8 @@
                 $('.upad-modal-overlay').remove();
             });
 
-            // Close modal on overlay click
-            $(document).on('click', '.upad-modal-overlay', function(e) {
-                if ($(e.target).hasClass('upad-modal-overlay')) {
-                    $(this).remove();
-                }
-            });
+            // Prevent accidental close - must use Cancel, Save, or X button
+            // (Clicking the overlay background no longer closes the modal)
 
             // Modal save group
             $(document).on('click', '.upad-save-group', function() {
@@ -182,9 +178,9 @@
                 var groupId = $(this).closest('.upad-group-card').data('group-id');
                 var productId = $('.upad-addons-list').data('product-id');
 
-                $.post(wcos_admin.ajax_url, {
-                    action: 'wcos_export_addons',
-                    nonce: wcos_admin.nonce,
+                $.post(upad_admin.ajax_url, {
+                    action: 'upad_export_addons',
+                    nonce: upad_admin.nonce,
                     group_id: groupId || 0,
                     product_id: productId || 0
                 }, function(response) {
@@ -203,9 +199,9 @@
                 var groupId = $(this).closest('.upad-group-card').data('group-id');
                 var productId = $('.upad-addons-list').data('product-id');
 
-                $.post(wcos_admin.ajax_url, {
-                    action: 'wcos_import_addons',
-                    nonce: wcos_admin.nonce,
+                $.post(upad_admin.ajax_url, {
+                    action: 'upad_import_addons',
+                    nonce: upad_admin.nonce,
                     group_id: groupId || 0,
                     product_id: productId || 0,
                     import_data: data
@@ -214,7 +210,7 @@
                         alert(response.data.message);
                         location.reload();
                     } else {
-                        alert(response.data.message || wcos_admin.i18n.error);
+                        alert(response.data.message || upad_admin.i18n.error);
                     }
                 });
             });
@@ -245,9 +241,9 @@
                         var order = $(this).sortable('toArray', { attribute: 'data-addon-id' });
                         var productId = $(this).data('product-id');
 
-                        $.post(wcos_admin.ajax_url, {
-                            action: 'wcos_reorder_addons',
-                            nonce: wcos_admin.nonce,
+                        $.post(upad_admin.ajax_url, {
+                            action: 'upad_reorder_addons',
+                            nonce: upad_admin.nonce,
                             product_id: productId,
                             order: order
                         });
@@ -284,7 +280,7 @@
             var self = this;
             var template = wp.template('upad-group-modal');
             var data = {
-                title: groupId ? wcos_admin.i18n.edit_group || 'Edit Group' : wcos_admin.i18n.add_group || 'Add New Group',
+                title: groupId ? upad_admin.i18n.edit_group || 'Edit Group' : upad_admin.i18n.add_group || 'Add New Group',
                 group_id: groupId || 0,
                 name: '',
                 priority: 10,
@@ -295,11 +291,11 @@
             if (groupId) {
                 // Load existing group data
                 $.ajax({
-                    url: wcos_admin.ajax_url,
+                    url: upad_admin.ajax_url,
                     type: 'GET',
                     data: {
-                        action: 'wcos_get_group',
-                        nonce: wcos_admin.nonce,
+                        action: 'upad_get_group',
+                        nonce: upad_admin.nonce,
                         group_id: groupId
                     },
                     success: function(response) {
@@ -353,11 +349,11 @@
             // If editing, load existing data
             if (addonId) {
                 $.ajax({
-                    url: wcos_admin.ajax_url,
+                    url: upad_admin.ajax_url,
                     type: 'GET',
                     data: {
-                        action: 'wcos_get_addon',
-                        nonce: wcos_admin.nonce,
+                        action: 'upad_get_addon',
+                        nonce: upad_admin.nonce,
                         addon_id: addonId
                     },
                     success: function(response) {
@@ -475,8 +471,8 @@
 
         saveGroup: function(form) {
             var formData = {
-                action: 'wcos_save_group',
-                nonce: wcos_admin.nonce,
+                action: 'upad_save_group',
+                nonce: upad_admin.nonce,
                 group_id: form.find('[name="group_id"]').val(),
                 name: form.find('[name="name"]').val(),
                 priority: form.find('[name="priority"]').val(),
@@ -484,11 +480,11 @@
                 enabled: form.find('[name="enabled"]').is(':checked') ? 1 : 0
             };
 
-            $.post(wcos_admin.ajax_url, formData, function(response) {
+            $.post(upad_admin.ajax_url, formData, function(response) {
                 if (response.success) {
                     location.reload();
                 } else {
-                    alert(response.data.message || wcos_admin.i18n.error);
+                    alert(response.data.message || upad_admin.i18n.error);
                 }
             });
         },
@@ -543,8 +539,8 @@
             });
 
             var formData = {
-                action: 'wcos_save_addon',
-                nonce: wcos_admin.nonce,
+                action: 'upad_save_addon',
+                nonce: upad_admin.nonce,
                 addon_id: form.find('[name="addon_id"]').val(),
                 group_id: form.find('[name="group_id"]').val(),
                 product_id: form.find('[name="product_id"]').val(),
@@ -560,11 +556,11 @@
                 conditional_logic: conditionalLogic
             };
 
-            $.post(wcos_admin.ajax_url, formData, function(response) {
+            $.post(upad_admin.ajax_url, formData, function(response) {
                 if (response.success) {
                     location.reload();
                 } else {
-                    alert(response.data.message || wcos_admin.i18n.error);
+                    alert(response.data.message || upad_admin.i18n.error);
                 }
             });
         },
@@ -607,18 +603,18 @@
             
             var ruleHtml = '<div class="upad-condition-rule" data-index="' + ruleIndex + '">' +
                 '<select class="upad-condition-addon">' +
-                '<option value="">' + wcos_admin.i18n.select_addon + '</option>' +
+                '<option value="">' + upad_admin.i18n.select_addon + '</option>' +
                 '</select>' +
                 '<select class="upad-condition-operator">' +
-                '<option value="is">' + wcos_admin.i18n.is + '</option>' +
-                '<option value="is_not">' + wcos_admin.i18n.is_not + '</option>' +
-                '<option value="is_empty">' + wcos_admin.i18n.is_empty + '</option>' +
-                '<option value="is_not_empty">' + wcos_admin.i18n.is_not_empty + '</option>' +
-                '<option value="contains">' + wcos_admin.i18n.contains + '</option>' +
-                '<option value="greater_than">' + wcos_admin.i18n.greater_than + '</option>' +
-                '<option value="less_than">' + wcos_admin.i18n.less_than + '</option>' +
+                '<option value="is">' + upad_admin.i18n.is + '</option>' +
+                '<option value="is_not">' + upad_admin.i18n.is_not + '</option>' +
+                '<option value="is_empty">' + upad_admin.i18n.is_empty + '</option>' +
+                '<option value="is_not_empty">' + upad_admin.i18n.is_not_empty + '</option>' +
+                '<option value="contains">' + upad_admin.i18n.contains + '</option>' +
+                '<option value="greater_than">' + upad_admin.i18n.greater_than + '</option>' +
+                '<option value="less_than">' + upad_admin.i18n.less_than + '</option>' +
                 '</select>' +
-                '<input type="text" class="upad-condition-value" placeholder="' + wcos_admin.i18n.value + '">' +
+                '<input type="text" class="upad-condition-value" placeholder="' + upad_admin.i18n.value + '">' +
                 '<button type="button" class="button upad-remove-condition-rule">&times;</button>' +
                 '</div>';
             

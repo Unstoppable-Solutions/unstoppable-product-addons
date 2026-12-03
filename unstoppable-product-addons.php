@@ -3,7 +3,7 @@
  * Plugin Name:          Unstoppable Product Add-Ons for WooCommerce
  * Plugin URI:           https://unstoppablesolutions.app/plugins/unstoppable-product-addons/
  * Description:          Create custom product options for WooCommerce. Add text fields, dropdowns, checkboxes, file uploads, date pickers, and more to any product.
- * Version:              1.0.13
+ * Version:              2.0.9
  * Author:               Unstoppable Solutions
  * Author URI:           https://unstoppablesolutions.app
  * License:              GPL-2.0-or-later
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants using UPAD_ prefix (not wc/wp/woo).
-define( 'UPAD_VERSION', '1.0.13' );
+define( 'UPAD_VERSION', '2.0.9' );
 define( 'UPAD_PLUGIN_FILE', __FILE__ );
 define( 'UPAD_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'UPAD_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -315,6 +315,9 @@ final class UPAD_Plugin {
             return;
         }
 
+        // Check if tables exist and create them if not (handles manual upgrades).
+        $this->maybe_create_tables();
+
         // Initialize classes.
         UPAD_Addon_Types::instance();
         UPAD_Global_Addons::instance();
@@ -330,11 +333,36 @@ final class UPAD_Plugin {
 
         if ( is_admin() ) {
             UPAD_Admin::instance();
+            UPAD_Admin_Product_Addons::instance();
             UPAD_Admin_Migrate::instance();
         }
 
         // Declare HPOS compatibility.
         add_action( 'before_woocommerce_init', array( $this, 'declare_hpos_compatibility' ) );
+    }
+
+    /**
+     * Check if database tables exist and create them if not.
+     * Handles cases where activation hook didn't fire (manual upgrades).
+     */
+    private function maybe_create_tables() {
+        global $wpdb;
+
+        // Check if main table exists.
+        $table_name = $wpdb->prefix . 'upad_addons';
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time table existence check.
+        $table_exists = $wpdb->get_var(
+            $wpdb->prepare(
+                'SHOW TABLES LIKE %s',
+                $table_name
+            )
+        );
+
+        if ( ! $table_exists ) {
+            // Tables don't exist, create them.
+            UPAD_Install::activate();
+        }
     }
 
     /**

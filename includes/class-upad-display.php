@@ -234,6 +234,25 @@ class UPAD_Display {
             return;
         }
 
+        // Check if product is accessible - same logic as REST API.
+        // Allow access if user can edit this product (admin/shop manager).
+        if ( ! current_user_can( 'edit_post', $product_id ) ) {
+            // Check if product is publicly visible.
+            $post_status = get_post_status( $product_id );
+
+            // Only allow published products for non-editors.
+            if ( 'publish' !== $post_status ) {
+                wp_send_json_error( array( 'message' => 'Product is not publicly accessible.' ) );
+                return;
+            }
+
+            // Check for password-protected products.
+            if ( post_password_required( $product_id ) ) {
+                wp_send_json_error( array( 'message' => 'This product is password protected.' ) );
+                return;
+            }
+        }
+
         ob_start();
         $this->render_addons_for_product( $upad_product );
         $html = ob_get_clean();
